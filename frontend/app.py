@@ -4,7 +4,7 @@ FastAPI 서버(http://127.0.0.1:8000)를 호출해서 결과를 보여 주기만
 판매량·재고량 계산과 입력값 검사는 서버가 하고, 이 화면은 서버가 준 값과 문구를 그대로 씁니다.
 (시연 때 오류를 보여 줄 수 있도록 입력칸에서는 막지 않고, 서버의 안내 문구를 보여 줍니다.)
 
-실행 순서 (자세한 설명은 frontend/README_frontend.md)
+실행 순서 (자세한 설명은 README.md)
   1) API 서버 (프로젝트 폴더에서):  python -m uvicorn main:app --reload
   2) 이 화면 (프로젝트 폴더에서):   streamlit run frontend/app.py
   - 서버 주소를 바꾸려면 환경변수 API_URL 을 설정합니다. (없으면 http://127.0.0.1:8000)
