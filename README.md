@@ -2,6 +2,7 @@
 
 카페 사장님이 **날짜**(내일 ~ 3일 뒤)를 넣으면, 기상청 단기예보의 **예상 강수량**과 **요일**로 그날의 **디저트 예상 판매량**과 **적정 재고량**을 알려 주는 FastAPI 서버입니다.
 인증키가 없어도 `data/sample` 폴더의 샘플 예보(CSV)로 바로 실행됩니다. 로그인은 필요 없습니다.
+화면(Streamlit)까지 실행하려면 8. 화면(Streamlit) 실행을 따라 하세요.
 
 ## 예측 방법
 2024-01-01 ~ 2025-12-31 서울 카페 판매량과 기상청 일강수량(727일)으로 만든 회귀식입니다.
@@ -183,6 +184,7 @@ data/sample/forecast_sample.csv  인증키가 없을 때 쓰는 예보 샘플
 .env.example                     인증키 양식 (복사해서 .env로)
 requirements.txt                 필요한 패키지
 frontend/app.py                  Streamlit 화면
+frontend/requirements.txt        화면용 패키지
 ```
 
 ## 데이터 출처
