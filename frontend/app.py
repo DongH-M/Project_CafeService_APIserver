@@ -34,9 +34,20 @@ STATUS_KEYS = ["mode", "predict_dates"]
 PREDICT_KEYS = ["lines", "predicted_sales", "recommended_stock", "rain_mm"]
 HISTORY_KEYS = ["weekday", "rain_mm", "dessert_sales"]
 
-# 강수 구간: 이름과 막대 색 (연한 파랑 → 진한 파랑, 비가 많을수록 진하게)
-RAIN_BINS = ["비 없음 (0mm)", "약한 비 (10mm 미만)", "강한 비 (10mm 이상)"]
-RAIN_COLORS = ["#84b9f3", "#2370cd", "#0e3d7e"]
+# 강수 구간 (팀 확정 기준) — 경계 숫자는 여기 두 개만 고치면 그래프·카드에 모두 반영됨
+#   비 없음: RAIN_NONE_MM 이하 (0mm)
+#   약한 비: RAIN_NONE_MM 초과 ~ RAIN_HEAVY_MM 미만 (0mm 초과 10mm 미만)
+#   강한 비: RAIN_HEAVY_MM 이상 (10mm 이상, 10mm 딱 맞는 날도 강한 비)
+# 구간은 그래프 비교와 화면 표시용이고, 예측은 서버가 강수량 숫자 그대로 계산함
+RAIN_NONE_MM = 0
+RAIN_HEAVY_MM = 10
+RAIN_NAMES = ["비 없음", "약한 비", "강한 비"]  # 결과 카드에 쓰는 짧은 이름
+RAIN_BINS = [  # 그래프 범례 이름 (경계 숫자를 위 상수에서 가져옴)
+    f"{RAIN_NAMES[0]} ({RAIN_NONE_MM}mm)",
+    f"{RAIN_NAMES[1]} ({RAIN_HEAVY_MM}mm 미만)",
+    f"{RAIN_NAMES[2]} ({RAIN_HEAVY_MM}mm 이상)",
+]
+RAIN_COLORS = ["#84b9f3", "#2370cd", "#0e3d7e"]  # 막대 색 (연한 파랑 → 진한 파랑, 비가 많을수록 진하게)
 
 
 class ApiError(Exception):
@@ -262,7 +273,7 @@ def show_result(result: dict, usual_qty: int | None) -> None:
     # 2) 예상 판매량, 예상 강수량
     c1, c2 = st.columns(2)
     c1.metric("예상 판매량", f"{sales}개")
-    c2.metric("예상 강수량", f"{rain:g}mm")
+    c2.metric("예상 강수량", f"{rain:g}mm · {RAIN_NAMES[rain_level(rain)]}")  # 예: 0mm · 비 없음
 
     # 3) 안내 문구: 날짜·증감·"총 m개"는 카드에 있으므로 "디저트 n개 판매 예상"만
     if sales_lines:
@@ -278,13 +289,18 @@ def show_result(result: dict, usual_qty: int | None) -> None:
 HISTORY_FAIL = "과거 판매 기록을 불러오지 못했습니다. data 폴더에 sales_rain.csv가 있는지 확인하세요"
 
 
+def rain_level(mm: float) -> int:
+    """일강수량의 구간 번호: 0 = 비 없음, 1 = 약한 비, 2 = 강한 비 (경계는 위 상수)."""
+    if mm <= RAIN_NONE_MM:
+        return 0
+    if mm < RAIN_HEAVY_MM:
+        return 1
+    return 2  # 10mm 이상 (10mm 포함)
+
+
 def rain_bin(mm: float) -> str:
-    """일강수량을 세 구간으로 나눕니다."""
-    if mm == 0:
-        return RAIN_BINS[0]
-    if mm < 10:
-        return RAIN_BINS[1]
-    return RAIN_BINS[2]
+    """그래프 범례에 쓰는 구간 이름 (예: '강한 비 (10mm 이상)')."""
+    return RAIN_BINS[rain_level(mm)]
 
 
 def show_history_section() -> None:
