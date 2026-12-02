@@ -133,10 +133,10 @@ CSS = """
 .stock-card .value .total { font-size: 0.4em; font-weight: 700; margin-right: 0.15em; }
 /* 증감 문구 (서버 문구 그대로): 숫자 바로 아래에 굵고 크게 */
 .stock-card .adjust { font-size: 1.4rem; font-weight: 800; margin-top: 0.4rem; }
-/* 증감 문구 색: 더 준비 = 주황, 줄이세요 = 초록, 평소대로 = 회색 (밝은·어두운 테마 모두 읽히는 색) */
+/* 증감 문구 색: 더 준비 = 주황, 줄이세요 = 초록, 평소대로 = 흰색 */
 .stock-card .adjust.more { color: #e8590c; }
 .stock-card .adjust.less { color: #2f9e44; }
-.stock-card .adjust.same { color: #868e96; }
+.stock-card .adjust.same { color: #ffffff; }  /* 평소대로 = 흰색 */
 </style>
 """
 
@@ -241,7 +241,7 @@ def adjust_color(line: str) -> str:
     if "줄이세요" in line:
         return "less"  # 초록
     if "평소대로" in line:
-        return "same"  # 회색
+        return "same"  # 흰색
     return ""  # 예상하지 못한 문구는 기본 글자색
 
 
