@@ -133,10 +133,12 @@ CSS = """
 .stock-card .value .total { font-size: 0.4em; font-weight: 700; margin-right: 0.15em; }
 /* 증감 문구 (서버 문구 그대로): 숫자 바로 아래에 굵고 크게 */
 .stock-card .adjust { font-size: 1.4rem; font-weight: 800; margin-top: 0.4rem; }
-/* 증감 문구 색: 더 준비 = 주황, 줄이세요 = 초록, 평소대로 = 흰색 */
+/* 증감 문구 색: 더 준비 = 주황, 줄이세요 = 초록, 평소대로 = 노랑 */
 .stock-card .adjust.more { color: #e8590c; }
 .stock-card .adjust.less { color: #2f9e44; }
-.stock-card .adjust.same { color: #ffffff; }  /* 평소대로 = 흰색 */
+/* 평소대로 노랑: 밝은 테마(또는 테마를 모를 때)는 진한 노랑, 어두운 테마는 밝은 노랑 */
+.stock-card .adjust.same { color: #a67c00; }
+.stock-card .adjust.same.on-dark { color: #fcc419; }
 </style>
 """
 
@@ -241,8 +243,17 @@ def adjust_color(line: str) -> str:
     if "줄이세요" in line:
         return "less"  # 초록
     if "평소대로" in line:
-        return "same"  # 흰색
+        # 노랑: 밝은 배경에서는 밝은 노랑이 안 보여서 테마에 따라 진하기를 바꿈
+        return "same on-dark" if is_dark_theme() else "same"
     return ""  # 예상하지 못한 문구는 기본 글자색
+
+
+def is_dark_theme() -> bool:
+    """지금 화면이 어두운 테마면 True. 알 수 없으면 False (밝은 테마로 보고 진한 노랑을 씀)."""
+    try:
+        return st.context.theme.type == "dark"
+    except Exception:
+        return False
 
 
 def show_result(result: dict, usual_qty: int | None) -> None:
