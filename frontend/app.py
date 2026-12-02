@@ -42,6 +42,7 @@ HISTORY_KEYS = ["weekday", "rain_mm", "dessert_sales"]
 RAIN_NONE_MM = 0
 RAIN_HEAVY_MM = 10
 RAIN_NAMES = ["비 없음", "약한 비", "강한 비"]  # 결과 카드에 쓰는 짧은 이름
+RAIN_ICONS = ["☀️", "🌦️", "🌧️"]  # 결과 카드의 예상 강수량 앞 아이콘 (구간 순서와 같음)
 RAIN_BINS = [  # 그래프 범례 이름 (경계 숫자를 위 상수에서 가져옴)
     f"{RAIN_NAMES[0]} ({RAIN_NONE_MM}mm)",
     f"{RAIN_NAMES[1]} ({RAIN_HEAVY_MM}mm 미만)",
@@ -132,8 +133,10 @@ CSS = """
 .stock-card .value .total { font-size: 0.4em; font-weight: 700; margin-right: 0.15em; }
 /* 증감 문구 (서버 문구 그대로): 숫자 바로 아래에 굵고 크게 */
 .stock-card .adjust { font-size: 1.4rem; font-weight: 800; margin-top: 0.4rem; }
-/* 안내 문구 목록 */
-.result-lines { font-size: 1.05rem; line-height: 1.8; padding-left: 1.1rem; margin: 0; }
+/* 증감 문구 색: 더 준비 = 주황, 줄이세요 = 초록, 평소대로 = 회색 (밝은·어두운 테마 모두 읽히는 색) */
+.stock-card .adjust.more { color: #e8590c; }
+.stock-card .adjust.less { color: #2f9e44; }
+.stock-card .adjust.same { color: #868e96; }
 </style>
 """
 
@@ -231,6 +234,17 @@ def show_predict_section() -> None:
     show_result(result, usual_qty)
 
 
+def adjust_color(line: str) -> str:
+    """서버 증감 문구의 글자를 보고 색 이름(CSS class)을 고릅니다. (계산하지 않고 문구만 봄)"""
+    if "더 준비하세요" in line:
+        return "more"  # 주황
+    if "줄이세요" in line:
+        return "less"  # 초록
+    if "평소대로" in line:
+        return "same"  # 회색
+    return ""  # 예상하지 못한 문구는 기본 글자색
+
+
 def show_result(result: dict, usual_qty: int | None) -> None:
     """서버가 준 예측 결과를 그대로 보여 줍니다."""
     try:
@@ -246,11 +260,10 @@ def show_result(result: dict, usual_qty: int | None) -> None:
         st.stop()
     # 서버 lines 의 순서 (main.py make_messages):
     #   lines[0]  = "20xx년 x월 x일 x요일"
-    #   lines[1]  = "디저트 n개 판매 예상"
+    #   lines[1]  = "디저트 n개 판매 예상"  → 아래 '예상 판매량'과 겹쳐서 따로 쓰지 않음
     #   lines[2]  = 증감 문구 "○개 더 준비하세요!" / "○개 줄이세요!" / "평소대로 준비하세요!"
     #               (평소 준비량이 비었거나 음수면 서버가 이 줄을 빼고 보냄)
     #   lines[-1] = "총 m개 준비하세요"  → 카드의 "총 m개"로 보여 주므로 따로 쓰지 않음
-    sales_lines = lines[1:2]  # 카드 아래 목록에 남길 줄
     adjust_lines = lines[2:-1]  # 증감 문구 (없으면 빈 목록)
 
     # 음수 평소 준비량 안내 (서버가 입력하지 않은 것으로 처리함)
@@ -258,7 +271,9 @@ def show_result(result: dict, usual_qty: int | None) -> None:
         st.info("음수는 입력하지 않은 것으로 처리했어요")
 
     # 1) 적정 재고량 카드: 날짜·요일 → "총 m개" → 증감 문구(있을 때만)
-    adjust_html = "".join(f'<div class="adjust">{line}</div>' for line in adjust_lines)
+    adjust_html = "".join(
+        f'<div class="adjust {adjust_color(line)}">{line}</div>' for line in adjust_lines
+    )
     st.markdown(
         f"""
         <div class="stock-card">
@@ -273,12 +288,10 @@ def show_result(result: dict, usual_qty: int | None) -> None:
     # 2) 예상 판매량, 예상 강수량
     c1, c2 = st.columns(2)
     c1.metric("예상 판매량", f"{sales}개")
-    c2.metric("예상 강수량", f"{rain:g}mm · {RAIN_NAMES[rain_level(rain)]}")  # 예: 0mm · 비 없음
+    level = rain_level(rain)
+    c2.metric("예상 강수량", f"{RAIN_ICONS[level]} {rain:g}mm · {RAIN_NAMES[level]}")  # 예: ☀️ 0mm · 비 없음
 
-    # 3) 안내 문구: 날짜·증감·"총 m개"는 카드에 있으므로 "디저트 n개 판매 예상"만
-    if sales_lines:
-        items = "".join(f"<li>{line}</li>" for line in sales_lines)
-        st.markdown(f'<ul class="result-lines">{items}</ul>', unsafe_allow_html=True)
+    # (카드 아래 목록은 없앰: 날짜·증감·"총 m개"는 카드에, 판매 예상은 위 '예상 판매량'에 있음)
     if result.get("rain_source"):
         st.caption(f"강수량 출처: {result['rain_source']}")
 
