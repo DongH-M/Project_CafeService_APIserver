@@ -189,7 +189,8 @@ def show_predict_section() -> None:
         return
 
     params = {"date": picked.isoformat()}
-    if usual_qty is not None:
+    # 평소 준비 수량 0 → 빈칸과 똑같이 처리: 서버에 보내지 않음 (증감 문구가 생략됨, 안내 문구 없음)
+    if usual_qty is not None and int(usual_qty) != 0:
         params["usual_qty"] = int(usual_qty)  # 음수도 그대로 보냄 (서버가 '입력 안 함'으로 처리)
 
     try:
