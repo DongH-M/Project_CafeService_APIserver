@@ -39,9 +39,11 @@ cd Project_CafeService_APIserver
 
 필요한 패키지를 설치합니다. 이후 명령은 모두 이 폴더(README.md가 있는 곳)에서 실행합니다.
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 (macOS는 `pip3`, `python3`)
+
+Windows에서 pip를 인식하지 못하면 python -m pip로 실행하면 됩니다. (macOS는 python3 -m pip)
 
 ## 2. 실행 (인증키 없이 = 샘플 모드)
 ```powershell
@@ -199,10 +201,10 @@ frontend/requirements.txt        화면용 패키지
 ### 설치
 README.md가 있는 폴더에서 실행합니다. 첫 줄은 API 서버용, 둘째 줄은 화면용 패키지입니다.
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 ```powershell
-pip install -r frontend/requirements.txt
+python -m pip install -r frontend/requirements.txt
 ```
 
 ### 실행 순서
@@ -240,3 +242,6 @@ python -m streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8
 - 0mm 경계: 건수 검증표 처리 규칙(0.1mm 미만은 0으로 처리)과 맞춤
 - 10mm 경계: 5mm·20mm와 비교했을 때, 20mm는 강한 비가 46일뿐이라 요일별로 나누면 너무 적고, 10mm가 차이도 뚜렷하고 일수도 충분해서 선택
 - 구간은 그래프 비교와 화면 표시용이고, 예측은 강수량 숫자를 그대로 회귀식에 넣어 계산함
+
+### 자주 생기는 문제
+데이터 파일의 이름이나 내용을 바꿨는데 화면이 그대로라면: ① [창 1]에서 서버를 껐다 켜고(Ctrl + C → 다시 실행) ② 화면 오른쪽 위 ⋮ → Clear cache → R(Rerun)을 누릅니다. 화면이 이전 결과를 기억하고 있어서 새로고침(F5)만으로는 바뀌지 않을 수 있습니다.
