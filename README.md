@@ -35,7 +35,7 @@
 
 회귀모델의 MAE가 0.44개(5.5%) 작아 **통과**입니다. 아래 명령으로 직접 확인할 수 있습니다.
 ```powershell
-python evaluate.py
+python src/evaluate.py
 ```
 
 ## 1. 설치
@@ -66,7 +66,7 @@ Windows에서 pip를 인식하지 못하면 python -m pip로 실행하면 됩니
 **카페 사장님용 화면(Streamlit)까지 보려면, 서버를 켠 채로 8. 화면(Streamlit) 실행의 [창 2]를 이어서 진행하세요. 아래 /docs는 API 서버 확인용 화면입니다.**
 
 ```powershell
-python -m uvicorn main:app --reload
+python -m uvicorn src.api:app --reload
 ```
 브라우저에서 아래 주소를 엽니다.
 - http://127.0.0.1:8000/docs : 주소별 **Try it out → Execute**로 실행
@@ -101,7 +101,7 @@ python -m uvicorn main:app --reload
 들어 있는 값은 **2026-11-25 17시 발표 실제 기상청 예보**(서울)입니다. 내일 0mm, 모레 1.5mm, 글피 0mm.
 키가 있으면 아래 명령으로 최신 예보로 다시 저장할 수 있습니다. 키와 요청 URL은 저장되지 않습니다.
 ```powershell
-python make_sample.py
+python src/make_sample.py
 ```
 
 ## 4. 주소
@@ -151,7 +151,7 @@ python make_sample.py
 ## 6. 만들면서 발견한 문제와 수정 과정
 
 ### 요건정의서와 비교해서 고친 것
-처음 만든 API를 요건정의서와 한 줄씩 대조해 다른 점을 찾고 고쳤습니다.
+처음 만든 API를 요건정의서(`docs/요구사항.md`)와 한 줄씩 대조해 다른 점을 찾고 고쳤습니다.
 
 | 발견한 문제 | 요건정의서 | 수정 |
 |---|---|---|
@@ -202,18 +202,26 @@ python make_sample.py
 
 ## 폴더 구조
 ```
-main.py                          API 서버 (회귀식, 출력 문구, 주소)
-forecast.py                      기상청 단기예보 호출 / 샘플 읽기, 일강수량 계산
-make_sample.py                   실제 예보를 받아 샘플 CSV로 저장
-evaluate.py                      모델 성능 검증 (회귀모델 vs 요일별 평균 MAE 비교)
-data/sales_rain.csv              과거 판매량 + 일강수량 (727일)
-data/sample/forecast_sample.csv  인증키가 없을 때 쓰는 예보 샘플
-.env.example                     인증키 양식 (복사해서 .env로)
+README.md                        설치·실행 방법, 발견한 버그, 한계
 requirements.txt                 필요한 패키지 (API 서버 + 화면)
-frontend/app.py                  Streamlit 화면
-collect/seoul_daily_rainfall_2024-2025.py  서울 일강수량 수집 (기상청 ASOS 일자료 API)
-collect/cafe_sales_merge.py                판매 데이터 정리 + 강수량과 날짜 기준 결합
+.env.example                     인증키 양식 (복사해서 .env로)
+.gitignore                       .env 등 올리지 않을 파일 목록
+app.py                           Streamlit 화면
+src/
+  collect.py                     서울 일강수량 수집 (기상청 ASOS 일자료 API)
+  clean.py                       판매 데이터 정리 + 강수량과 날짜 기준 결합
+  api.py                         FastAPI 서버 (회귀식, 출력 문구, 주소)
+  forecast.py                    기상청 단기예보 호출 / 샘플 읽기, 일강수량 계산
+  make_sample.py                 실제 예보를 받아 샘플 CSV로 저장
+  evaluate.py                    모델 성능 검증 (회귀모델 vs 요일별 평균 MAE 비교)
+data/
+  sales_rain.csv                 과거 판매량 + 일강수량 (727일)
+  sample/forecast_sample.csv     인증키가 없을 때 쓰는 예보 샘플
+docs/
+  요구사항.md                     요구사항 (목적, 입력·출력, 예외, 완료 기준)
+CLAUDE.md                        AI 코딩 도구에 준 작업 지시서
 ```
+모든 명령은 **README.md가 있는 프로젝트 폴더에서** 실행합니다. `src` 폴더 안으로 들어가서 실행하면 서버가 켜지지 않습니다.
 
 ## 데이터 출처
 - 기상청 단기예보 조회서비스, 서울 일강수량: 기상청, 공공데이터포털 (공공저작물 제1유형)
@@ -221,8 +229,8 @@ collect/cafe_sales_merge.py                판매 데이터 정리 + 강수량�
 
 ### 데이터 수집과 결합 (참고용 코드)
 `data/sales_rain.csv`는 아래 두 코드로 만들었습니다. 결과가 이미 들어 있어 **서버와 화면을 실행할 때는 돌리지 않아도 됩니다.**
-1. `collect/seoul_daily_rainfall_2024-2025.py` : 기상청 ASOS 일자료 API로 서울(관측소 108) 2024-01-01 ~ 2025-12-31 일강수량 731일을 받아 엑셀로 저장. 날짜 누락·중복이 없는지 검사하고, 빈 강수량은 0mm로 저장
-2. `collect/cafe_sales_merge.py` : 판매 원본에서 날짜·요일·디저트 개수만 골라 정리하고, 강수량 엑셀과 날짜 기준으로 결합. 두 파일의 요일이 서로 맞는지 날짜마다 확인
+1. `src/collect.py` : 기상청 ASOS 일자료 API로 서울(관측소 108) 2024-01-01 ~ 2025-12-31 일강수량 731일을 받아 엑셀로 저장. 날짜 누락·중복이 없는지 검사하고, 빈 강수량은 0mm로 저장
+2. `src/clean.py` : 판매 원본에서 날짜·요일·디저트 개수만 골라 정리하고, 강수량 엑셀과 날짜 기준으로 결합. 두 파일의 요일이 서로 맞는지 날짜마다 확인
 3. 결합 결과 엑셀을 CSV로 저장해 `data/sales_rain.csv`로 사용
 
 | 단계 | 행 수 |
@@ -235,9 +243,15 @@ collect/cafe_sales_merge.py                판매 데이터 정리 + 강수량�
 ```powershell
 python -m pip install openpyxl
 ```
+```powershell
+python src/collect.py
+```
+```powershell
+python src/clean.py
+```
 
 ## 8. 화면(Streamlit) 실행
-카페 사장님이 쓰는 화면입니다. `frontend/app.py`가 위 API 서버를 불러서 결과를 보여 줍니다. 계산은 모두 API 서버가 하고, 화면은 서버가 준 값과 문구를 그대로 보여 줍니다.
+카페 사장님이 쓰는 화면입니다. `app.py`가 위 API 서버를 불러서 결과를 보여 줍니다. 계산은 모두 API 서버가 하고, 화면은 서버가 준 값과 문구를 그대로 보여 줍니다.
 - 날짜와 평소 준비 수량을 넣으면 **적정 재고량**을 가장 크게 보여 줍니다.
 - 과거 기록으로 요일별 평균 판매량을 강수 구간(비 없음 / 약한 비 / 강한 비)별 막대그래프로 보여 줍니다.
 
@@ -252,7 +266,7 @@ PowerShell 창 2개를 씁니다. **두 창 모두 README.md가 있는 폴더에
 
 **[창 1] API 서버**를 먼저 켭니다. 시연이 끝날 때까지 닫지 않습니다.
 ```powershell
-python -m uvicorn main:app --reload
+python -m uvicorn src.api:app --reload
 ```
 
 **[창 2] 화면**을 켭니다. 브라우저가 자동으로 열리고, 열리지 않으면 http://localhost:8501 을 직접 엽니다.
@@ -262,7 +276,7 @@ python -m uvicorn main:app --reload
 cd ~\Project_CafeService_APIserver
 ```
 ```powershell
-python -m streamlit run frontend/app.py
+python -m streamlit run app.py
 ```
 처음 실행할 때 Email을 물어보면 아무것도 입력하지 않고 엔터를 누르면 됩니다.
 
@@ -278,7 +292,7 @@ python -m streamlit run frontend/app.py
 ### (선택) 같은 와이파이의 휴대폰에서 보기
 [창 2]에서 아래 명령으로 화면을 켭니다.
 ```powershell
-python -m streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
+python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
 ```
 창에 나오는 `Network URL: http://192.168.x.x:8501` 주소를 휴대폰 브라우저에 입력합니다. 휴대폰과 PC는 같은 와이파이에 연결되어 있어야 합니다.
 

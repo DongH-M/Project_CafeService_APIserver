@@ -7,7 +7,7 @@
 ## 데이터
 - data/sales_rain.csv (열: 날짜, 요일, 관측소, 일강수량(mm), 디저트개수)
 - 한 줄 설명: 2024-01-01 ~ 2025-12-31 서울 카페의 일별 디저트 판매량과 기상청 서울 일강수량을 날짜 기준으로 결합한 데이터 (727행)
-- data/sample/forecast_sample.csv (열: day_offset, fcst_time, PCP) : 인증키가 없을 때 쓰는 예보 샘플. day_offset 1~3 = 내일~글피 (make_sample.py로 실제 예보로 교체)
+- data/sample/forecast_sample.csv (열: day_offset, fcst_time, PCP) : 인증키가 없을 때 쓰는 예보 샘플. day_offset 1~3 = 내일~글피 (src/make_sample.py로 실제 예보로 교체)
 - 예보: 공공데이터포털 「기상청_단기예보 조회서비스」 getVilageFcst, 서울 격자 nx=60, ny=127, 항목 PCP(1시간 강수량)
 
 ## 예측식 (sales_rain.csv 전체로 추정한 회귀식)
@@ -17,7 +17,8 @@
 - 예상판매량 계산값이 0보다 작으면 0으로 한다.
 
 ## 만들 것
-- FastAPI로 main.py, 예보 호출은 forecast.py, 샘플 저장은 make_sample.py, 사용법은 README.md
+- FastAPI 서버는 src/api.py, 예보 호출은 src/forecast.py, 샘플 저장은 src/make_sample.py, 성능 검증은 src/evaluate.py, 사용법은 README.md
+- 데이터 수집은 src/collect.py, 정리·결합은 src/clean.py, 화면(Streamlit)은 app.py, 요구사항은 docs/요구사항.md
 - 모드: 진짜 인증키가 있으면 api 모드(기상청 호출), 없거나 .env.example 자리표시 글자 그대로면 sample 모드(샘플 CSV)
 - GET /predict : 예상 판매량, 적정 재고량, 안내 문구
   - date (필수): 내일 ~ 3일 뒤. 요일은 자동 계산. 범위 밖이면 400 "당일 기준으로 +3일내의 날짜를 입력하시오"
@@ -45,7 +46,7 @@
 ## 규칙
 - 잘못된 값은 4xx로 거절한다. 500이 나면 안 된다.
 - CSV에 빈 칸이나 이상한 값이 있는 행은 건너뛴다.
-- CSV 경로는 main.py 기준 상대 경로로 쓴다. (C:\... 같은 고정 경로 금지)
+- CSV·.env 경로는 코드 파일 기준 상대 경로로 쓴다. src 안의 코드는 한 단계 위(프로젝트 폴더)의 data/, .env를 찾는다. (C:\... 같은 고정 경로 금지)
 - 서버는 내가 직접 별도 창에서 켠다. 실행 명령만 알려 줄 것.
 - 설계서에 없는 기능(로그인, 데이터베이스 등)은 만들지 않는다.
 - 초보자가 읽을 수 있게 한국어 주석을 단다.
@@ -57,5 +58,8 @@
 - 샘플 CSV에는 PCP 예보 값만 저장하고 키·URL은 저장하지 않는다.
 
 ## 실행
-- 설치: pip install -r requirements.txt
-- 서버: python -m uvicorn main:app --reload → http://127.0.0.1:8000/docs
+- 모든 명령은 프로젝트 폴더(README.md가 있는 곳)에서 실행한다.
+- 설치: python -m pip install -r requirements.txt
+- 서버: python -m uvicorn src.api:app --reload → http://127.0.0.1:8000/docs
+- 화면: python -m streamlit run app.py
+- 성능 검증: python src/evaluate.py
