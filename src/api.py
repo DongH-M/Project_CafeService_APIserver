@@ -1,6 +1,6 @@
 """비 오는 날 디저트 판매량 예측 API (FastAPI).
 
-실행: python -m uvicorn main:app --reload  →  http://127.0.0.1:8000/docs
+실행 (프로젝트 폴더에서): python -m uvicorn src.api:app --reload  →  http://127.0.0.1:8000/docs
 """
 
 import csv
@@ -10,7 +10,8 @@ from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 
-import forecast
+# 서버는 프로젝트 폴더에서 src.api 로 실행하므로, 같은 src 폴더의 forecast.py 를 이렇게 불러옵니다
+from src import forecast
 
 app = FastAPI(
     title="디저트 판매량 예측 API",
@@ -31,11 +32,12 @@ BASE_SALES = {
 }
 RAIN_COEF = -0.350258
 STOCK_MARGIN = 8  # 2024 학습 → 2025 검증 평균절대오차 약 7.93개
-FORECAST_DAYS = 3  # 입력 가능한 날짜: 내일 ~ 3일 뒤. 그날 24시간 예보가 없으면 forecast.py가 거절
+FORECAST_DAYS = 3  # 입력 가능한 날짜: 내일 ~ 3일 뒤. 그날 24시간 예보가 없으면 src/forecast.py가 거절
 OUT_OF_RANGE = "당일 기준으로 +3일내의 날짜를 입력하시오"  # 요건정의서 문구
 
-# CSV 경로: main.py 기준 data 폴더 (고정 경로 금지)
-CSV_PATH = Path(__file__).parent / "data" / "sales_rain.csv"
+# CSV 경로: 이 파일(src/api.py)의 한 단계 위 = 프로젝트 폴더의 data 폴더 (고정 경로 금지)
+ROOT = Path(__file__).parent.parent
+CSV_PATH = ROOT / "data" / "sales_rain.csv"
 SOURCE_NAME = {"api": "기상청 단기예보", "sample": "샘플 데이터(data/sample)"}
 
 Weekday = Literal["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]

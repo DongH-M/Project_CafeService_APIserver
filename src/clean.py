@@ -1,8 +1,8 @@
 """카페 판매 CSV를 정리하고 서울 일강수량 엑셀과 날짜 기준으로 결합합니다.
 
 설치: python -m pip install openpyxl
-실행: python cafe_sales_merge.py
-입력: cafe_sales_2024_2025(1).csv, seoul_daily_rainfall_2024-2025.xlsx
+실행 (프로젝트 폴더에서): python src/clean.py
+입력: cafe_sales_2024_2025(1).csv, seoul_daily_rainfall_2024-2025.xlsx (실행한 폴더 기준, --cafe / --weather 로 바꿀 수 있음)
 출력: cafe_sales_cleaned_2024-2025.csv, seoul_rainfall_cafe_dessert_2024-2025.xlsx
 """
 

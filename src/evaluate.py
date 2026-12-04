@@ -5,7 +5,7 @@
 - 비교 지표: MAE (평균절대오차) = |실제 판매량 - 예측 판매량| 의 평균
 - 통과 기준: 회귀모델 MAE < 기준모델 MAE
 
-실행: python evaluate.py
+실행 (프로젝트 폴더에서): python src/evaluate.py
 (추가 패키지 없이 파이썬 기본 기능만 씁니다)
 """
 
@@ -14,8 +14,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-# CSV 경로: 이 파일 기준 data 폴더 (고정 경로 금지)
-CSV_PATH = Path(__file__).parent / "data" / "sales_rain.csv"
+# CSV 경로: 이 파일(src/evaluate.py)의 한 단계 위 = 프로젝트 폴더의 data 폴더 (고정 경로 금지)
+CSV_PATH = Path(__file__).parent.parent / "data" / "sales_rain.csv"
 
 TRAIN_END = date(2025, 9, 30)  # 이 날까지 학습
 TEST_START = date(2025, 10, 1)  # 이 날부터 평가
@@ -72,7 +72,7 @@ def fit_regression(rows: list[dict]) -> tuple[dict[str, float], float]:
 
 
 def predict_regression(base: dict[str, float], slope: float, weekday: str, rain: float) -> int:
-    """API(main.py)와 같은 방식: 0보다 작으면 0, 사사오입 반올림."""
+    """API(src/api.py)와 같은 방식: 0보다 작으면 0, 사사오입 반올림."""
     raw = max(base[weekday] + slope * rain, 0.0)
     return int(raw + 0.5)
 

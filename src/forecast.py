@@ -15,15 +15,15 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-HERE = Path(__file__).parent
-# 이 파일과 같은 폴더의 .env 를 불러옵니다. (이미 설정된 환경변수는 덮어쓰지 않음)
-load_dotenv(HERE / ".env")
+ROOT = Path(__file__).parent.parent  # 프로젝트 폴더 (이 파일은 src 폴더 안에 있음)
+# 프로젝트 폴더의 .env 를 불러옵니다. (이미 설정된 환경변수는 덮어쓰지 않음)
+load_dotenv(ROOT / ".env")
 
 ENDPOINT = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
 NX, NY = 60, 127  # 서울 격자 좌표
 KST = timezone(timedelta(hours=9))  # 한국 시간 (Windows에서 zoneinfo 대신 사용)
 BASE_HOURS = [2, 5, 8, 11, 14, 17, 20, 23]  # 단기예보 발표 시각
-SAMPLE_PATH = HERE / "data" / "sample" / "forecast_sample.csv"
+SAMPLE_PATH = ROOT / "data" / "sample" / "forecast_sample.csv"
 PLACEHOLDER_KEY = "여기에_Decoding_키"  # .env.example 의 자리표시 글자
 # 예보가 없거나 24시간이 안 될 때 보여 줄 문구 (요건정의서)
 NOT_ENOUGH_DATA = "데이터가 부족해 강수량을 예측 할 수 없습니다. 나중에 다시 시도해주세요."

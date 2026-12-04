@@ -1,6 +1,6 @@
 """기상청 ASOS 일자료 API로 서울 일강수량을 받아 엑셀로 저장합니다.
 
-실행: python seoul_daily_rainfall_2024-2025.py
+실행 (프로젝트 폴더에서): python src/collect.py   → 실행한 폴더에 seoul_daily_rainfall_2024-2025.xlsx 저장
 API 키: 환경변수 DATA_GO_KR_API_KEY에 공공데이터포털 Decoding 키 설정
 """
 
