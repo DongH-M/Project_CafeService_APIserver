@@ -5,8 +5,8 @@ FastAPI 서버(http://127.0.0.1:8000)를 호출해서 결과를 보여 주기만
 (시연 때 오류를 보여 줄 수 있도록 입력칸에서는 막지 않고, 서버의 안내 문구를 보여 줍니다.)
 
 실행 순서 (자세한 설명은 README.md)
-  1) API 서버 (프로젝트 폴더에서):  python -m uvicorn main:app --reload
-  2) 이 화면 (프로젝트 폴더에서):   streamlit run frontend/app.py
+  1) API 서버 (프로젝트 폴더에서):  python -m uvicorn src.api:app --reload
+  2) 이 화면 (프로젝트 폴더에서):   python -m streamlit run app.py
   - 서버 주소를 바꾸려면 환경변수 API_URL 을 설정합니다. (없으면 http://127.0.0.1:8000)
 """
 
@@ -25,7 +25,7 @@ import streamlit as st
 API_URL = (os.getenv("API_URL") or "").strip().rstrip("/") or "http://127.0.0.1:8000"
 SERVER_OFF = "API 서버를 먼저 실행하세요"  # 서버가 꺼져 있을 때 안내 문구
 SCREEN_ERROR = "화면을 그리는 중 문제가 생겼습니다. 새로고침 후 다시 시도해주세요."
-NOT_ENOUGH_DATA = "데이터가 부족해 강수량을 예측 할 수 없습니다"  # 서버 문구의 앞부분 (forecast.py)
+NOT_ENOUGH_DATA = "데이터가 부족해 강수량을 예측 할 수 없습니다"  # 서버 문구의 앞부분 (src/forecast.py)
 WEEKDAYS = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 WEEKDAY_KO = "월화수목금토일"  # 그래프 x축에 쓰는 한 글자 요일
 
@@ -106,7 +106,7 @@ def missing_keys(data: dict, keys: list[str]) -> list[str]:
 def show_server_off_help() -> None:
     """서버가 꺼져 있을 때 실행 명령을 함께 안내합니다."""
     st.info("프로젝트 폴더에서 아래 명령으로 서버를 켠 뒤 이 화면을 새로고침하세요.")
-    st.code("python -m uvicorn main:app --reload", language="powershell")
+    st.code("python -m uvicorn src.api:app --reload", language="powershell")
 
 
 # ── 화면 꾸미기 (모바일에서도 보기 좋게) ─────────────────────────────
@@ -159,7 +159,7 @@ def show_predict_section() -> None:
     missing = missing_keys(status, STATUS_KEYS)
     if missing:
         st.error(f"서버 상태 정보(/status)에 필요한 값이 없습니다: {', '.join(missing)}")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         st.stop()
 
     try:
@@ -167,7 +167,7 @@ def show_predict_section() -> None:
         last_day = date.fromisoformat(status["predict_dates"][-1])
     except (IndexError, TypeError, ValueError):
         st.error("서버가 알려 준 예측 가능 날짜(predict_dates)를 읽지 못했습니다.")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         st.stop()
 
     is_sample = status["mode"] == "sample"
@@ -230,7 +230,7 @@ def show_predict_section() -> None:
     missing = missing_keys(result, PREDICT_KEYS)
     if missing:
         st.error(f"예측 결과(/predict)에 필요한 값이 없습니다: {', '.join(missing)}")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         st.stop()
 
     show_result(result, usual_qty)
@@ -267,9 +267,9 @@ def show_result(result: dict, usual_qty: int | None) -> None:
         lines = []
     if len(lines) < 2:
         st.error("예측 결과의 값 형식이 올바르지 않습니다.")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         st.stop()
-    # 서버 lines 의 순서 (main.py make_messages):
+    # 서버 lines 의 순서 (src/api.py make_messages):
     #   lines[0]  = "20xx년 x월 x일 x요일"
     #   lines[1]  = "디저트 n개 판매 예상"  → 아래 '예상 판매량'과 겹쳐서 따로 쓰지 않음
     #   lines[2]  = 증감 문구 "○개 더 준비하세요!" / "○개 줄이세요!" / "평소대로 준비하세요!"
@@ -345,7 +345,7 @@ def show_history_section() -> None:
     items = body.get("items")
     if not isinstance(items, list):
         st.error("과거 기록(/history) 응답에 필요한 값이 없습니다: items")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         return
     if not items:
         # 서버는 빈 칸·이상한 값이 있는 행을 건너뜀 → 열 이름이 바뀌면 모든 행이 빠져 0건이 됨
@@ -360,7 +360,7 @@ def show_history_section() -> None:
     missing = [k for k in HISTORY_KEYS if k not in df.columns]
     if missing:
         st.error(f"과거 기록에 필요한 값이 없습니다: {', '.join(missing)}")
-        st.info("API 서버(main.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
+        st.info("API 서버(src/api.py)가 최신 버전인지 확인하고 서버를 다시 실행하세요.")
         return
 
     # 숫자가 아니거나 요일이 이상한 행은 건너뜀
