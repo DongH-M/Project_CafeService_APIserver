@@ -41,8 +41,6 @@ cd Project_CafeService_APIserver
 ```powershell
 python -m pip install -r requirements.txt
 ```
-(macOS는 `pip3`, `python3`)
-
 Windows에서 pip를 인식하지 못하면 python -m pip로 실행하면 됩니다. (macOS는 python3 -m pip)
 
 ## 2. 실행 (인증키 없이 = 샘플 모드)
