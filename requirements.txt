@@ -1,4 +1,10 @@
+# API 서버
 fastapi>=0.110
 uvicorn>=0.29
 requests>=2.31
 python-dotenv>=1.0
+
+# 화면 (Streamlit)
+streamlit>=1.50
+pandas
+altair>=5

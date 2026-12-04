@@ -54,7 +54,7 @@ git clone https://github.com/DongH-M/Project_CafeService_APIserver.git
 cd Project_CafeService_APIserver
 ```
 
-필요한 패키지를 설치합니다. 이후 명령은 모두 이 폴더(README.md가 있는 곳)에서 실행합니다.
+필요한 패키지(API 서버 + 화면)를 한 번에 설치합니다. 이후 명령은 모두 이 폴더(README.md가 있는 곳)에서 실행합니다.
 ```powershell
 python -m pip install -r requirements.txt
 ```
@@ -209,9 +209,8 @@ evaluate.py                      모델 성능 검증 (회귀모델 vs 요일별
 data/sales_rain.csv              과거 판매량 + 일강수량 (727일)
 data/sample/forecast_sample.csv  인증키가 없을 때 쓰는 예보 샘플
 .env.example                     인증키 양식 (복사해서 .env로)
-requirements.txt                 필요한 패키지
+requirements.txt                 필요한 패키지 (API 서버 + 화면)
 frontend/app.py                  Streamlit 화면
-frontend/requirements.txt        화면용 패키지
 collect/seoul_daily_rainfall_2024-2025.py  서울 일강수량 수집 (기상청 ASOS 일자료 API)
 collect/cafe_sales_merge.py                판매 데이터 정리 + 강수량과 날짜 기준 결합
 ```
@@ -243,12 +242,9 @@ python -m pip install openpyxl
 - 과거 기록으로 요일별 평균 판매량을 강수 구간(비 없음 / 약한 비 / 강한 비)별 막대그래프로 보여 줍니다.
 
 ### 설치
-README.md가 있는 폴더에서 실행합니다. 첫 줄은 API 서버용, 둘째 줄은 화면용 패키지입니다.
+1. 설치에서 이미 했다면 건너뜁니다. README.md가 있는 폴더에서 실행하면 API 서버와 화면 패키지가 함께 설치됩니다.
 ```powershell
 python -m pip install -r requirements.txt
-```
-```powershell
-python -m pip install -r frontend/requirements.txt
 ```
 
 ### 실행 순서
