@@ -30,6 +30,11 @@
 Python 3.10 이상이 필요합니다.
 
 저장소를 내려받고 폴더로 이동합니다. (Git이 없으면 GitHub 페이지의 **Code → Download ZIP**으로 받아 압축을 풀어도 됩니다)
+
+PowerShell이 `C:\WINDOWS\system32`에서 시작하면 권한 오류(Permission denied)가 납니다. 먼저 `cd ~`로 내 사용자 폴더로 이동한 뒤 받으세요. 폴더 경로에 띄어쓰기가 있으면 `cd "~\OneDrive\바탕 화면"`처럼 따옴표로 감쌉니다.
+```powershell
+cd ~
+```
 ```powershell
 git clone https://github.com/DongH-M/Project_CafeService_APIserver.git
 ```
@@ -43,7 +48,11 @@ python -m pip install -r requirements.txt
 ```
 Windows에서 pip를 인식하지 못하면 python -m pip로 실행하면 됩니다. (macOS는 python3 -m pip)
 
+설치 후 나오는 `[notice] A new release of pip is available` 안내는 무시해도 됩니다.
+
 ## 2. 실행 (인증키 없이 = 샘플 모드)
+**카페 사장님용 화면(Streamlit)까지 보려면, 서버를 켠 채로 8. 화면(Streamlit) 실행의 [창 2]를 이어서 진행하세요. 아래 /docs는 API 서버 확인용 화면입니다.**
+
 ```powershell
 python -m uvicorn main:app --reload
 ```
@@ -214,9 +223,15 @@ python -m uvicorn main:app --reload
 ```
 
 **[창 2] 화면**을 켭니다. 브라우저가 자동으로 열리고, 열리지 않으면 http://localhost:8501 을 직접 엽니다.
+
+새 PowerShell 창을 열고 [창 1]과 같은 폴더로 이동합니다. (예: `cd ~\Project_CafeService_APIserver`)
+```powershell
+cd ~\Project_CafeService_APIserver
+```
 ```powershell
 python -m streamlit run frontend/app.py
 ```
+처음 실행할 때 Email을 물어보면 아무것도 입력하지 않고 엔터를 누르면 됩니다.
 
 끝낼 때는 각 창에서 `Ctrl + C`를 누릅니다.
 
@@ -242,4 +257,6 @@ python -m streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8
 - 구간은 그래프 비교와 화면 표시용이고, 예측은 강수량 숫자를 그대로 회귀식에 넣어 계산함
 
 ### 자주 생기는 문제
-데이터 파일을 바꿨는데 화면이 그대로라면, 서버와 화면은 이전 데이터를 기억하지 않으니 화면만 다시 그리면 됩니다. data/sales_rain.csv(그래프용)는 저장 후 새로고침(F5), data/sample/forecast_sample.csv(샘플 예보)는 저장 후 '준비량 알아보기' 버튼을 다시 누릅니다. 샘플 예보 파일은 인증키가 없는 샘플 모드에서만 쓰입니다.
+- 데이터 파일을 바꿨는데 화면이 그대로라면, 서버와 화면은 이전 데이터를 기억하지 않으니 화면만 다시 그리면 됩니다. data/sales_rain.csv(그래프용)는 저장 후 새로고침(F5), data/sample/forecast_sample.csv(샘플 예보)는 저장 후 '준비량 알아보기' 버튼을 다시 누릅니다. 샘플 예보 파일은 인증키가 없는 샘플 모드에서만 쓰입니다.
+- CSV 파일은 메모장이나 VS Code로 수정하세요. 엑셀로 열어 저장하면 한글이 깨져 오류가 날 수 있습니다. 원래대로 되돌리려면 저장소를 다시 받으면 됩니다.
+- 파일 이름이나 내용을 바꿔 오류 상황을 시험해 봐도 내 컴퓨터의 복사본만 바뀌고 GitHub 원본은 바뀌지 않습니다.
